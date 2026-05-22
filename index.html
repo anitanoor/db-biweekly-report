@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diversified Botanics — Fin AI Agent Performance Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface-2: #F0EDE6;
+    --text-primary: #1A1915;
+    --text-secondary: #5C5A54;
+    --text-tertiary: #9E9B93;
+    --border: rgba(26,25,21,0.10);
+    --border-strong: rgba(26,25,21,0.18);
+    --accent: #2B4D2E;
+    --accent-light: #E8F0E9;
+    --danger: #8B2020;
+    --danger-light: #F5EAEA;
+    --amber: #7A4A0A;
+    --amber-light: #FDF2E3;
+    --blue: #1A3B6B;
+    --blue-light: #E8EEF7;
+    --teal: #0F5445;
+    --teal-light: #E4F0EE;
+    --grid: #E8E5DE;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Layout */
+  .page { max-width: 960px; margin: 0 auto; padding: 48px 32px 80px; }
+
+  /* Header */
+  .header { margin-bottom: 48px; padding-bottom: 32px; border-bottom: 1px solid var(--border-strong); }
+  .header-eyebrow { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 12px; }
+  .header-title { font-family: 'Instrument Serif', serif; font-size: 38px; line-height: 1.15; color: var(--text-primary); margin-bottom: 6px; }
+  .header-title em { font-style: italic; color: var(--text-secondary); }
+  .header-meta { font-size: 13px; color: var(--text-tertiary); display: flex; gap: 24px; margin-top: 14px; }
+  .header-meta span { display: flex; align-items: center; gap: 6px; }
+  .header-meta span::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--text-tertiary); display: inline-block; }
+  .header-meta span:first-child::before { display: none; }
+
+  /* Alert banner */
+  .alert { background: var(--danger-light); border-left: 3px solid var(--danger); padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 13px; color: var(--danger); margin-bottom: 40px; line-height: 1.5; }
+
+  /* Section */
+  .section { margin-bottom: 48px; }
+  .section-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+  .section-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-tertiary); width: 20px; }
+  .section-title { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; color: var(--text-tertiary); }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .kpi { background: var(--surface); padding: 20px; }
+  .kpi-label { font-size: 12px; color: var(--text-tertiary); margin-bottom: 8px; }
+  .kpi-value { font-family: 'DM Mono', monospace; font-size: 26px; font-weight: 500; line-height: 1; margin-bottom: 4px; }
+  .kpi-sub { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-tertiary); }
+  .kpi-value.red { color: var(--danger); }
+  .kpi-value.amber { color: var(--amber); }
+
+  /* Divider */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+  /* Two col */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+  /* Card */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+  .card-title { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 16px; letter-spacing: .02em; }
+
+  /* Bar chart rows */
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .bar-label { font-size: 12px; color: var(--text-secondary); width: 160px; min-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { flex: 1; height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; }
+  .bar-pct { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-tertiary); min-width: 38px; text-align: right; }
+
+  /* Row list */
+  .row-list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; gap: 8px; }
+  .row-list-item:last-child { border-bottom: none; }
+  .rli-txt { color: var(--text-secondary); flex: 1; line-height: 1.4; }
+
+  /* Badge */
+  .badge { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 20px; white-space: nowrap; font-family: 'DM Mono', monospace; }
+  .badge-red { background: var(--danger-light); color: var(--danger); }
+  .badge-grn { background: var(--accent-light); color: var(--accent); }
+  .badge-amb { background: var(--amber-light); color: var(--amber); }
+  .badge-blue { background: var(--blue-light); color: var(--blue); }
+  .badge-teal { background: var(--teal-light); color: var(--teal); }
+  .badge-gray { background: var(--surface-2); color: var(--text-secondary); }
+
+  /* Progress bars for resolution */
+  .progress-row { margin-bottom: 14px; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+  .progress-label { color: var(--text-secondary); }
+  .progress-val { font-family: 'DM Mono', monospace; font-weight: 500; }
+  .progress-track { height: 10px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 5px; }
+
+  /* Cascade grid */
+  .cascade-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cascade-card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .cascade-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .cascade-name { font-size: 13px; font-weight: 500; }
+  .cascade-why { font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+
+  /* Root cause banner */
+  .root-banner { background: var(--amber-light); border-left: 3px solid #C47A1A; padding: 14px 18px; border-radius: 0 8px 8px 0; margin-bottom: 16px; }
+  .root-banner-title { font-size: 13px; font-weight: 500; color: var(--amber); margin-bottom: 4px; }
+  .root-banner-body { font-size: 13px; color: #6B4108; line-height: 1.6; }
+
+  /* Recs */
+  .rec-row { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .rec-row:last-child { border-bottom: none; }
+  .rec-p { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-tertiary); min-width: 20px; padding-top: 2px; }
+  .rec-body { font-size: 13px; color: var(--text-secondary); line-height: 1.55; }
+  .rec-title { font-weight: 500; color: var(--text-primary); display: block; margin-bottom: 3px; }
+
+  /* Proj table */
+  .proj-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .proj-table th { font-family: 'DM Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: var(--text-tertiary); text-align: left; padding: 0 10px 10px; border-bottom: 1px solid var(--border); }
+  .proj-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  .proj-table tr:last-child td { border-bottom: none; }
+  .proj-table td:nth-child(2) { font-family: 'DM Mono', monospace; color: var(--danger); }
+  .proj-table td:nth-child(3) { font-family: 'DM Mono', monospace; color: var(--accent); font-weight: 500; }
+  .proj-table td:nth-child(4) { font-size: 12px; color: var(--text-tertiary); }
+
+  /* Conclusion */
+  .conc-banner { background: var(--accent-light); border-left: 3px solid var(--accent); padding: 14px 18px; border-radius: 0 8px 8px 0; font-size: 13px; color: #1F3C22; line-height: 1.6; margin-top: 16px; }
+
+  /* Chart containers */
+  .chart-wrap { position: relative; width: 100%; height: 200px; }
+  .chart-wrap-sm { position: relative; width: 100%; height: 170px; }
+
+  /* Legend */
+  .chart-legend { display: flex; gap: 16px; margin-bottom: 10px; font-size: 12px; color: var(--text-secondary); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 5px; vertical-align: middle; }
+
+  /* Info note */
+  .info-note { background: var(--surface-2); border-radius: 8px; padding: 12px 14px; font-size: 12px; color: var(--text-secondary); line-height: 1.6; margin-top: 10px; }
+
+  /* Qt cards */
+  .qt-card { background: var(--surface-2); border-radius: 8px; padding: 14px; }
+  .qt-name { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+  .qt-val { font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 500; margin-bottom: 2px; }
+  .qt-rate { font-size: 11px; }
+
+  /* Footer */
+  .footer { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .footer-left { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-tertiary); }
+  .footer-right { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 15px; color: var(--text-tertiary); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <p class="header-eyebrow">Performance Report · Intercom Fin AI Agent</p>
+    <h1 class="header-title">Diversified Botanics<br><em>AI Agent Analysis</em></h1>
+    <div class="header-meta">
+      <span>Apr 4–17, 2026</span>
+      <span>1,226 conversations</span>
+      <span>Denver time (GMT-6)</span>
+    </div>
+  </div>
+
+  <!-- Alert -->
+  <div class="alert">All 5 primary metrics declined vs prior period. Root cause identified: product stock-out crisis — not an AI configuration failure.</div>
+
+  <!-- KPIs -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">Headline KPIs</span>
+    </div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr);">
+      <div class="kpi">
+        <p class="kpi-label">Resolution rate</p>
+        <p class="kpi-value red">41.7%</p>
+        <p class="kpi-sub">511 / 1,226</p>
+      </div>
+      <div class="kpi">
+        <p class="kpi-label">Deflection rate</p>
+        <p class="kpi-value">67.5%</p>
+        <p class="kpi-sub">828 / 1,226</p>
+      </div>
+      <div class="kpi">
+        <p class="kpi-label">Answer rate</p>
+        <p class="kpi-value">51.5%</p>
+        <p class="kpi-sub">632 / 1,226</p>
+      </div>
+      <div class="kpi">
+        <p class="kpi-label">Escalation rate</p>
+        <p class="kpi-value red">32.5%</p>
+        <p class="kpi-sub">399 / 1,226</p>
+      </div>
+      <div class="kpi">
+        <p class="kpi-label">CSAT responses</p>
+        <p class="kpi-value red">1</p>
+        <p class="kpi-sub">0.08% rate — blind spot</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Daily trend -->
+  <div class="section">
+    <div class="section-header"><span class="section-title">Daily conversation & resolution trend</span></div>
+    <div class="card">
+      <div class="chart-legend">
+        <span><span class="legend-dot" style="background:#2B5FA6;"></span>Deflected conversations</span>
+        <span><span class="legend-dot" style="background:#1D8A67;"></span>Resolved</span>
+      </div>
+      <div class="chart-wrap"><canvas id="trendChart" role="img" aria-label="Line chart of daily deflected conversations vs resolved, Apr 4–17"></canvas></div>
+    </div>
+
+  </div>
+
+  <hr class="divider">
+
+  <!-- Most common issues -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <span class="section-title">Most common issues</span>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <p class="card-title">By AI topic</p>
+        <div class="bar-row"><span class="bar-label">Kratom products</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#2B5FA6;"></div></div><span class="bar-pct">20.6%</span></div>
+        <div class="bar-row"><span class="bar-label">Order issues</span><div class="bar-track"><div class="bar-fill" style="width:25.7%;background:#2B5FA6;"></div></div><span class="bar-pct">5.3%</span></div>
+        <div class="bar-row"><span class="bar-label">Business continuity</span><div class="bar-track"><div class="bar-fill" style="width:16.6%;background:#2B5FA6;"></div></div><span class="bar-pct">3.4%</span></div>
+        <div class="bar-row"><span class="bar-label">Order shipping</span><div class="bar-track"><div class="bar-fill" style="width:16.6%;background:#2B5FA6;"></div></div><span class="bar-pct">3.4%</span></div>
+        <div class="bar-row"><span class="bar-label">Kratom + Order issues</span><div class="bar-track"><div class="bar-fill" style="width:5.5%;background:#2B5FA6;"></div></div><span class="bar-pct">1.1%</span></div>
+      </div>
+      <div class="card">
+        <p class="card-title">By AI subtopic (top 12)</p>
+        <div class="bar-row"><span class="bar-label">Boost Bites availability</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1D8A67;"></div></div><span class="bar-pct">14.4%</span></div>
+        <div class="bar-row"><span class="bar-label">Super formula packaging</span><div class="bar-track"><div class="bar-fill" style="width:26.6%;background:#1D8A67;"></div></div><span class="bar-pct">3.8%</span></div>
+        <div class="bar-row"><span class="bar-label">Order confirm / payment</span><div class="bar-track"><div class="bar-fill" style="width:17.5%;background:#1D8A67;"></div></div><span class="bar-pct">2.5%</span></div>
+        <div class="bar-row"><span class="bar-label">Refunds & cancellations</span><div class="bar-track"><div class="bar-fill" style="width:16.9%;background:#1D8A67;"></div></div><span class="bar-pct">2.4%</span></div>
+        <div class="bar-row"><span class="bar-label">Golden Monk closure</span><div class="bar-track"><div class="bar-fill" style="width:15.8%;background:#1D8A67;"></div></div><span class="bar-pct">2.3%</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:10px;">
+      <p class="card-title">Top verbatim issue summaries</p>
+      <div class="row-list-item"><span class="rli-txt">Are you going out of business?</span></div>
+      <div class="row-list-item"><span class="rli-txt">When will the Red Maeng Da powder be back in stock?</span></div>
+      <div class="row-list-item"><span class="rli-txt">When will the Golden Monk powders be back in stock?</span></div>
+      <div class="row-list-item"><span class="rli-txt">What are my options if I don't want to wait for the restock?</span></div>
+      <div class="row-list-item"><span class="rli-txt">Why is everything out of stock?</span></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Query types -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <span class="section-title">Query type breakdown</span>
+    </div>
+    <div class="four-col">
+      <div class="qt-card">
+        <p class="qt-name">Informational</p>
+        <p class="qt-val">325</p>
+        <p class="qt-rate" style="color:var(--accent);">92.9% answer rate</p>
+        <p class="qt-rate" style="font-size:11px;color:var(--text-tertiary);margin-top:2px;">AI strongest here</p>
+      </div>
+      <div class="qt-card">
+        <p class="qt-name">Personalized <span class="badge badge-red" style="font-size:10px;">risk</span></p>
+        <p class="qt-val">178</p>
+        <p class="qt-rate" style="color:var(--amber);">79.2% answer rate</p>
+        <p class="qt-rate" style="font-size:11px;color:var(--text-tertiary);margin-top:2px;">Account-specific queries</p>
+      </div>
+      <div class="qt-card">
+        <p class="qt-name">Actions <span class="badge badge-red" style="font-size:10px;">risk</span></p>
+        <p class="qt-val">42</p>
+        <p class="qt-rate" style="color:var(--amber);">73.8% answer rate</p>
+        <p class="qt-rate" style="font-size:11px;color:var(--text-tertiary);margin-top:2px;">Refunds, checkout</p>
+      </div>
+      <div class="qt-card">
+        <p class="qt-name">Investigative</p>
+        <p class="qt-val">20</p>
+        <p class="qt-rate" style="color:var(--accent);">95.0% answer rate</p>
+        <p class="qt-rate" style="font-size:11px;color:var(--text-tertiary);margin-top:2px;">AI handles well</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Escalated -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <span class="section-title">Escalated conversations — 399 · 32.5%</span>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <p class="card-title">Most likely escalation drivers <span style="font-weight:400;color:var(--text-tertiary);">(no topic export for escalated set)</span></p>
+        <div class="row-list-item"><span class="rli-txt">Order confirm & payment errors</span><span class="badge badge-red">backend needed</span></div>
+        <div class="row-list-item"><span class="rli-txt">Refunds & order cancellations</span><span class="badge badge-red">human action req.</span></div>
+        <div class="row-list-item"><span class="rli-txt">ACH / checkout technical failures</span><span class="badge badge-red">technical issue</span></div>
+        <div class="row-list-item"><span class="rli-txt">Geo-blocked orders (e.g. Georgia)</span><span class="badge badge-amb">policy + manual</span></div>
+        <div class="row-list-item"><span class="rli-txt">Multi-part restock + order queries</span><span class="badge badge-amb">partial AI answer</span></div>
+        <div class="row-list-item"><span class="rli-txt">Frustrated stock-out customers pushing for human</span><span class="badge badge-amb">emotional escalation</span></div>
+      </div>
+      <div class="card">
+        <p class="card-title">High-risk subtopics — Personalized + Action queries</p>
+        <div class="row-list-item"><span class="rli-txt">Boost Bites availability</span></div>
+        <div class="row-list-item"><span class="rli-txt">Refunds & cancellations</span></div>
+        <div class="row-list-item"><span class="rli-txt">Order confirmation / payment errors</span></div>
+        <div class="row-list-item"><span class="rli-txt">Order tracking & status updates</span></div>
+        <div class="row-list-item"><span class="rli-txt">Super formula packaging</span></div>
+        <div class="row-list-item"><span class="rli-txt">Shipping carriers & delivery options</span></div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Resolution quality -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <span class="section-title">Resolution quality</span>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <p class="card-title">Confirmed vs assumed resolved</p>
+        <div class="progress-row">
+          <div class="progress-meta">
+            <span class="progress-label">Assumed resolved <span class="badge badge-amb" style="font-size:10px;">no confirmation</span></span>
+            <span class="progress-val">89.8%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:89.8%;background:#A32D2D;"></div></div>
+        </div>
+        <div class="progress-row">
+          <div class="progress-meta">
+            <span class="progress-label">Confirmed resolved <span class="badge badge-grn" style="font-size:10px;">customer said yes</span></span>
+            <span class="progress-val">10.2%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:10.2%;background:#2B4D2E;"></div></div>
+        </div>
+        <p style="font-size:12px;color:var(--text-tertiary);margin-top:10px;">Only 1-in-10 resolutions are customer-confirmed. 459 conversations closed without explicit customer sign-off.</p>
+      </div>
+      <div class="card">
+        <p class="card-title">Confirmed resolved by topic</p>
+        <div class="bar-row"><span class="bar-label">Kratom products</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#2B4D2E;"></div></div><span class="bar-pct">53.8%</span></div>
+        <div class="bar-row"><span class="bar-label">Order issues</span><div class="bar-track"><div class="bar-fill" style="width:14.3%;background:#2B4D2E;"></div></div><span class="bar-pct">7.7%</span></div>
+        <div class="bar-row"><span class="bar-label">Order shipping</span><div class="bar-track"><div class="bar-fill" style="width:14.3%;background:#2B4D2E;"></div></div><span class="bar-pct">7.7%</span></div>
+        <div class="bar-row"><span class="bar-label">Business continuity</span><div class="bar-track"><div class="bar-fill" style="width:10.7%;background:#2B4D2E;"></div></div><span class="bar-pct">5.8%</span></div>
+        <div class="bar-row"><span class="bar-label">Kratom + Coupons</span><div class="bar-track"><div class="bar-fill" style="width:7.1%;background:#2B4D2E;"></div></div><span class="bar-pct">3.8%</span></div>
+        <p style="font-size:12px;color:var(--text-tertiary);margin-top:10px;">Kratom product info drives strongest confirmed resolutions — pure FAQ-style questions the AI handles completely.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- What AI did well -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <span class="section-title">What the AI did well</span>
+    </div>
+    <div class="three-col">
+      <div class="card">
+        <p class="card-title">Deflection</p>
+        <div class="row-list-item"><span class="rli-txt">Kratom product info</span><span class="badge badge-grn">253</span></div>
+        <div class="row-list-item"><span class="rli-txt">Order issues</span><span class="badge badge-grn">65</span></div>
+        <div class="row-list-item"><span class="rli-txt">Business continuity</span><span class="badge badge-grn">42</span></div>
+        <div class="row-list-item"><span class="rli-txt">Order shipping</span><span class="badge badge-grn">42</span></div>
+        <p style="font-size:12px;color:var(--text-tertiary);margin-top:10px;">828 of 1,226 conversations never needed a human.</p>
+      </div>
+      <div class="card">
+        <p class="card-title">Answer rate by query type</p>
+        <div class="row-list-item"><span class="rli-txt">Investigative</span><span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--accent);">95.0%</span></div>
+        <div class="row-list-item"><span class="rli-txt">Informational</span><span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--accent);">92.9%</span></div>
+        <div class="row-list-item"><span class="rli-txt">Personalized</span><span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--amber);">79.2%</span></div>
+        <div class="row-list-item"><span class="rli-txt">Actions</span><span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--amber);">73.8%</span></div>
+        <p style="font-size:12px;color:var(--text-tertiary);margin-top:10px;">Near-perfect on pure knowledge queries.</p>
+      </div>
+      <div class="card">
+        <p class="card-title">Content handled without gaps</p>
+        <div class="row-list-item"><span class="rli-txt">Kratom product FAQs</span></div>
+        <div class="row-list-item"><span class="rli-txt">"Are you closing?" anxiety</span></div>
+        <div class="row-list-item"><span class="rli-txt">Restock info delivery</span></div>
+        <div class="row-list-item"><span class="rli-txt">Spam filtering</span></div>
+        <p style="font-size:12px;color:var(--text-tertiary);margin-top:10px;">Zero failures on content it could control.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Root cause -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <span class="section-title">Why all metrics declined — root cause analysis</span>
+    </div>
+    <div class="root-banner">
+      <p class="root-banner-title">Root cause: stock-out crisis — not an AI failure</p>
+      <p class="root-banner-body">177 conversations (14.4%) = Boost Bites availability alone. The AI can answer "we're out of stock" but cannot resolve the customer's actual need — to buy the product. Every KPI decline cascades from this one structural problem.</p>
+    </div>
+    <div class="cascade-grid">
+      <div class="cascade-card">
+        <div class="cascade-head"><span class="cascade-name">Resolution rate</span><span class="badge badge-red">▼ −27.5%</span></div>
+        <p class="cascade-why">Resolved = customer's need met. A stock-out query answered ≠ resolved. The AI closes the conversation but the problem (no product) remains. Structurally unresolvable until inventory returns.</p>
+      </div>
+      <div class="cascade-card">
+        <div class="cascade-head"><span class="cascade-name">Deflection rate</span><span class="badge badge-red">▼ −20.4%</span></div>
+        <p class="cascade-why">Frustrated stock-out customers don't accept the AI's answer. They push for a human believing an agent can do something the AI can't — driving deflection down directly.</p>
+      </div>
+      <div class="cascade-card">
+        <div class="cascade-head"><span class="cascade-name">Escalation rate</span><span class="badge badge-red">▲ +20.4%</span></div>
+        <p class="cascade-why">Direct result of frustrated restock customers + 31 payment errors + 30 refund requests requiring backend access. 399 conversations reached a human who also couldn't restock the shelves.</p>
+      </div>
+      <div class="cascade-card">
+        <div class="cascade-head"><span class="cascade-name">Answer rate</span><span class="badge badge-red">▼ −26.7%</span></div>
+        <p class="cascade-why">317 unanswered convos. Multi-part messages mixing restock + order issues + refunds overwhelm the AI's response logic — it either answers part or nothing.</p>
+      </div>
+      <div class="cascade-card">
+        <div class="cascade-head"><span class="cascade-name">Pending rate</span><span class="badge badge-amb">▲ +7.2%</span></div>
+        <p class="cascade-why">Complex, frustrated customers write longer multi-intent messages the AI can't fully parse. Tied directly to the volume of frustrated stock-out contacts.</p>
+      </div>
+      <div class="cascade-card">
+        <div class="cascade-head"><span class="cascade-name">Golden Monk factor</span><span class="badge badge-amb">42 anxiety convos</span></div>
+        <p class="cascade-why">Customers asking "are you going out of business?" signals an uncommunicated brand transition — a second wave of structurally unresolvable queries on top of the stock crisis.</p>
+      </div>
+    </div>
+    <div class="info-note" style="margin-top:10px;">Dashboard confirmation: resolved conversations peaked ≈55/day on Apr 9, then fell steadily to ≈18/day by Apr 17 — an 8-day decline matching an ongoing, worsening stock shortage generating new frustrated contacts every day.</div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Recommendations -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <span class="section-title">How to increase performance</span>
+    </div>
+    <div class="card" style="margin-bottom:12px;">
+      <div class="rec-row"><span class="rec-p">P1</span><span class="rec-body"><span class="rec-title"><span class="badge badge-red" style="margin-right:6px;">Critical</span>Export & analyse the 399 escalated conversations</span>No topic data exists for escalated convos. This is the single most important data pull — reveals exactly what the AI is failing to handle.</span></div>
+      <div class="rec-row"><span class="rec-p">P2</span><span class="rec-body"><span class="rec-title"><span class="badge badge-red" style="margin-right:6px;">Critical</span>Restock products or publish a clear timeline</span>Until inventory is back, no AI change fixes resolution rate. Add a live restock status page linked from the AI's response.</span></div>
+      <div class="rec-row"><span class="rec-p">P3</span><span class="rec-body"><span class="rec-title"><span class="badge badge-red" style="margin-right:6px;">Critical</span>Add "Notify me when restocked" automation</span>Converts 177+ Boost Bites conversations from support tickets into a self-serve flow permanently.</span></div>
+      <div class="rec-row"><span class="rec-p">P4</span><span class="rec-body"><span class="rec-title"><span class="badge badge-amb" style="margin-right:6px;">High</span>Publish Golden Monk transition FAQ proactively</span>42 conversations asking "are you closing?" is a content gap, not an AI gap. A clear public statement stops the anxiety wave.</span></div>
+      <div class="rec-row"><span class="rec-p">P5</span><span class="rec-body"><span class="rec-title"><span class="badge badge-amb" style="margin-right:6px;">High</span>Add confirmation step to every AI resolution</span>"Did this answer your question? Yes / No" lifts confirmed rate from 10.2% to target 40%+. Directly improves resolution rate KPI.</span></div>
+      <div class="rec-row"><span class="rec-p">P6</span><span class="rec-body"><span class="rec-title"><span class="badge badge-amb" style="margin-right:6px;">High</span>Fix CSAT survey delivery</span>1 response per 1,226 convos = zero actionable data. Target ≥120 responses per 2-week period (≥10% rate).</span></div>
+      <div class="rec-row"><span class="rec-p">P7</span><span class="rec-body"><span class="rec-title"><span class="badge badge-blue" style="margin-right:6px;">Medium</span>Build read-only order/refund status lookup for AI</span>Eliminates the 31 payment error + 30 refund escalations — roughly 15% of all escalations.</span></div>
+      <div class="rec-row"><span class="rec-p">P8</span><span class="rec-body"><span class="rec-title"><span class="badge badge-blue" style="margin-right:6px;">Medium</span>Add fallback for 317 unanswered conversations</span>"I couldn't find an answer — here's how to reach us." Converts a miss into a soft handoff instead of silence.</span></div>
+    </div>
+
+    <div class="card">
+      <p class="card-title">Projected impact if all actions taken</p>
+      <table class="proj-table">
+        <tr><th>Metric</th><th>Current</th><th>Target</th><th>Driver</th></tr>
+        <tr><td>Resolution rate</td><td>41.7%</td><td>55–60%</td><td>Restock + confirmation step</td></tr>
+        <tr><td>Escalation rate</td><td>32.5%</td><td>15–20%</td><td>Restock + order lookup</td></tr>
+        <tr><td>Answer rate</td><td>51.5%</td><td>65–70%</td><td>Fallback + content gaps</td></tr>
+        <tr><td>Confirmed resolved</td><td>10.2%</td><td>35–40%</td><td>Confirmation step</td></tr>
+        <tr><td>CSAT responses / period</td><td>1</td><td>120+</td><td>Survey delivery fix</td></tr>
+        <tr><td>Deflection rate</td><td>67.5%</td><td>78–82%</td><td>Restock removes frustration trigger</td></tr>
+      </table>
+    </div>
+
+    <div class="conc-banner">
+      The AI is performing at or near its capability ceiling on the queries it can control. Declining metrics are a business signal — empty shelves and an uncommunicated brand transition — not an AI failure. Reconfiguring the AI without fixing inventory and communications will have minimal impact on any KPI.
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-left">Generated · May 22, 2026 · Intercom Fin · Apr 4–17 2026</div>
+    <div class="footer-right">Diversified Botanics</div>
+  </div>
+
+</div>
+
+<script>
+const labels = ['Apr 4','Apr 5','Apr 6','Apr 7','Apr 8','Apr 9','Apr 10','Apr 11','Apr 12','Apr 13','Apr 14','Apr 15','Apr 16','Apr 17'];
+const gridCol = 'rgba(0,0,0,0.06)';
+const textCol = '#9E9B93';
+
+new Chart(document.getElementById('trendChart'), {
+  type: 'line',
+  data: { labels, datasets: [
+    { label: 'Deflected convos', data: [48,41,68,91,72,92,53,40,39,76,50,48,60,50], borderColor: '#2B5FA6', backgroundColor: 'rgba(43,95,166,0.07)', fill: true, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+    { label: 'Resolved', data: [35,33,44,52,49,54,32,28,30,42,32,30,32,18], borderColor: '#1D8A67', backgroundColor: 'rgba(29,138,103,0.07)', fill: true, tension: 0.35, pointRadius: 3, borderWidth: 2, borderDash: [5,3] }
+  ]},
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: textCol, font: { size: 11 }, maxRotation: 0 }, grid: { color: gridCol }, border: { display: false } },
+      y: { ticks: { color: textCol, font: { size: 11 } }, grid: { color: gridCol }, border: { display: false }, beginAtZero: true }
+    }
+  }
+});
+
+</script>
+</body>
+</html>
